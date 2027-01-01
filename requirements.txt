@@ -8,7 +8,7 @@ watchdog>=2,<3  # watch directories for file changes
 emoji==1.4.2  # replace aliases with emojis (!! 2.11.0 breaking, keeping 1.4.2)
 pydantic>=2,<3  # dataclasses
 cachetools>=5,<6  # cache
-cryptography==42.0.5  # encryption of persisted data
+cryptography==50.0.0  # encryption of persisted data
 loguru==0.5.3  # logging (!! 0.7.2 breaking, keeping 0.5.3)
 aiocouch>=3,<4  # couchdb persistence
 elasticsearch>=8,<9  # elasticsearch persistence
