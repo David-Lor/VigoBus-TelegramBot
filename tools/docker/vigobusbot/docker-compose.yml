@@ -21,5 +21,16 @@ services:
       COUCHDB_USER: vigobusbot
       COUCHDB_PASSWORD: w33jD8ZUTRjR8A1
 
+  zincsearch:
+    image: public.ecr.aws/zinclabs/zincsearch:latest
+    ports:
+      - "127.0.0.1:14080:4080"
+    environment:
+      ZINC_FIRST_ADMIN_USER: admin
+      ZINC_FIRST_ADMIN_PASSWORD: E4b330T8xp5FNClTYvM
+    volumes:
+      - zincsearch_data:/data
+
 volumes:
   couchdb_data: {}
+  zincsearch_data: {}

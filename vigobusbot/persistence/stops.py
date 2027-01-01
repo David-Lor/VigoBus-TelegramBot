@@ -84,6 +84,7 @@ class StopsCouchDBRepository(StopsRepository):
 
     @classmethod
     async def search_stops_by_name(cls, search_term: str) -> List[Stop]:
+        # TODO: make ElasticSearch optional (exact match search from CouchDB if Elastic not available)
         # TODO Decidir si obtener de Elastic solo IDs o Stops completas
         stops_ids = await StopsElasticSearchRepository.search_stops_by_name(search_term)
         return sorted(

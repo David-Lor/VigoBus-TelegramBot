@@ -10,9 +10,8 @@ telegram:
   stop_messages_deprecation_reminder_after_seconds: 10
   stop_messages_include_arrival_hour_after_minutes: 10
 
-  # ElasticSearch/ZincSearch is optional:
-  #stop_elastic_sync_cron: "* * * * *"
-  #stop_elastic_sync_first_run: true
+  stop_elastic_sync_cron: "* * * * *"
+  stop_elastic_sync_first_run: true
 
 # All the passwords on this file are for development purposes. Must be changed for production environment.
 
@@ -22,15 +21,13 @@ couchdb:
   password: "w33jD8ZUTRjR8A1"
   create_databases: true
 
-# ElasticSearch/ZincSearch is optional:
-#elasticsearch:
-#  url: "http://localhost:14080/es"
-#  user: "admin"
-#  password: ""
+elasticsearch:
+  url: "http://zincsearch:4080/es"
+  user: "admin"
+  password: "E4b330T8xp5FNClTYvM"
 
 system:
-  static_path: "/home/user/VigoBusBot/static"  # Path prepared for Docker deployment
-  # static_path: "static"  # Path prepared for local deployment
+  static_path: "static"
   test: true
   node_name: local
   log_level: DEBUG
