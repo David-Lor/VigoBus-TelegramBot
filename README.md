@@ -7,32 +7,82 @@ Telegram Bot that serves bus stops and real-time estimated time of arrival for t
 
 _Bot de Telegram que permite consultar las paradas y autobuses que se dirigen a las mismas -junto a su tiempo restante de llegada, en tiempo real-, en la red de transporte urbano de la ciudad de Vigo._
 
-## Microservice structure
+## Project structure
 
-![VigoBusBot microservice structure](VigoBusTelegramBot_Structure.svg)
+```mermaid
+graph TD;
+TelegramBotAPI[\Telegram Bot API/]
+VigoBusBot(VigoBusBot)
+VigoBusAPI["VigoBusAPI\n(wrapper library)"]
+OfficialDataSources[/Official DataSources\]
+CouchDB[(CouchDB)]
+ElasticSearch[(ElasticSearch)]
 
-- VigoBusTelegramBot: this project, serving as the Telegram Bot backend, and connecting to the following API:
-- VigoBusAPI: REST API to fetch stop & real-time estimated time of buses arrival
-- Persistence API: REST API to persist data
-- MongoDB: used by both REST API to persist data - and for bot requests logs persistence
+TelegramBotAPI <-- Rx Webhook updates,\nTx responses --> VigoBusBot
+VigoBusAPI -- Stops,\nBuses --> VigoBusBot
+OfficialDataSources -- Stops,\nBuses --> VigoBusAPI
+
+VigoBusBot <-- Saved stops --> CouchDB
+VigoBusBot <-- Stops search --> ElasticSearch
+```
+
+- VigoBusBot: the current project, the Telegram Bot API backend
+- [VigoBusAPI Wrapper](https://github.com/David-Lor/VigoBusAPI): a library that provides the information regarding Stops and Buses from the official datasources (source of truth).
+- [CouchDB](https://couchdb.apache.org/): main persistence database for Stops, User-Saved Stops, etc. With CouchDB it is possible to create a cluster that can work with less than 3 replicas (although is not ideal).
+- ElasticSearch/[ZincSearch](https://zincsearch-docs.zinc.dev): used for text-based search of Stops. Synchronized with the Stops from CouchDB.
+
+### Replicated bot with webhook structure
+
+```mermaid
+flowchart TD;
+  Telegram[Telegram Webhook POST]
+  Cloudflare["Cloudflare tunnel\n(custom domain)"]
+  subgraph Replicated Telegram Bot
+    cloudflared1[cloudflared 1]
+    cloudflared2[cloudflared 2]
+    cloudflaredN[cloudflared N]
+    VigoBusBot1[VigoBusBot 1]
+    VigoBusBot2[VigoBusBot 2]
+    VigoBusBotN[VigoBusBot N]
+  end
+  subgraph Replicated Database
+    CouchDB1[(CouchDB 1)]
+    CouchDB2[(CouchDB 2)]
+    CouchDBN[(CouchDB N)]
+    
+    dbReplicas([<i>All databases connect\nwith each other</i>])
+  end
+
+  Telegram --> Cloudflare
+  Cloudflare --> cloudflared1 --> VigoBusBot1 <--> CouchDB1
+  Cloudflare --> cloudflared2 --> VigoBusBot2 <--> CouchDB2
+  Cloudflare --> cloudflaredN --> VigoBusBotN <--> CouchDBN
+  
+  CouchDB1 --- dbReplicas
+  CouchDB2 --- dbReplicas
+  CouchDBN --- dbReplicas
+```
 
 ## Requirements
 
 - Python >= 3.9
 - [VigoBusAPI](https://github.com/David-Lor/Python_VigoBusAPI)
-- [DataManager (Persistence API)](https://github.com/David-Lor/Telegram-BusBot-DataManager)
 - requirements listed in [requirements.txt](requirements.txt)
 - A Telegram bot created with BotFather
     - For Inline mode: enable Inline Mode and set Inline Feedback to 100% on Bot Settings
-- A MongoDB database (for both required API - and requests log persistence)
 
 ### Deployment
 
 - Docker recommended for deployment using the [Docker Python Git App](https://github.com/David-Lor/Docker-Python-Git-App) image
-- Refer to [docker-compose.yml](tools/deployment/vigobusbot) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
+- Refer to [docker-compose.yml](tools/docker) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
 
 ## Changelog
 
+- v3 (WIP)
+  - support replicated execution of the bot server
+  - change database to CouchDB + ElasticSearch/ZincSearch
+  - remove /feedback command
+  - change settings to YAML
 - 2.6.0
   - update deprecated Stop messages with a warning
   - include calculated arrival time (HH:MM) on buses

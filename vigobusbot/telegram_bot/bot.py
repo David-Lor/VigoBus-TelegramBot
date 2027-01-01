@@ -3,23 +3,27 @@ Bot class and bot instance getter and generator
 """
 
 import asyncio
-from typing import Optional
+import logging
 
 import aiogram
 
 from .handlers import register_handlers
-from vigobusbot.telegram_bot.services.stop_messages_deprecation_reminder import stop_messages_deprecation_reminder_worker
-from vigobusbot.settings_handler import telegram_settings as settings
+from vigobusbot.settings import TelegramSettings
 from vigobusbot.static_handler import get_messages
 from vigobusbot.logger import logger
+from vigobusbot.utils import Singleton, SetupTeardown
 
 
-class Bot(aiogram.Bot):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.dispatcher = aiogram.Dispatcher(self)
-        logger.debug(f"Created new Bot instance with token {kwargs['token'][:4]}...{kwargs['token'][-4:]}, "
-                     f"using Bot API {kwargs['server']}")
+class Bot(aiogram.Bot, Singleton, SetupTeardown):
+    def __init__(self, loop=None):
+        token = TelegramSettings.get().token.get_secret_value()
+        super().__init__(
+            token=token,
+            loop=loop if loop else asyncio.get_running_loop(),
+        )
+        self.dispatcher = aiogram.Dispatcher(self, loop=loop)
+        register_handlers(self.dispatcher)
+        logger.debug(f"Created new Bot instance with token {token[:4]}...{token[-4:]}")
 
     @staticmethod
     def __set_message_kwargs(kwargs: dict):
@@ -34,7 +38,7 @@ class Bot(aiogram.Bot):
         self.__set_message_kwargs(kwargs)
         return await super().edit_message_text(*args, **kwargs)
 
-    async def set_commands(self) -> bool:
+    async def _setup_commands(self) -> bool:
         # noinspection PyBroadException
         try:
             commands_dict: dict = get_messages().commands
@@ -45,24 +49,34 @@ class Bot(aiogram.Bot):
                 for key, value in commands_dict.items()
             ])
             logger.debug("Bot commands successfully set")
+            return True
 
         except Exception:
             logger.opt(exception=True).warning("Bot commands could not be set")
             return False
 
-    async def start_background_services(self):
-        # noinspection PyAsyncCall
-        asyncio.create_task(stop_messages_deprecation_reminder_worker(self))
+    async def setup(self):
+        await self._setup_commands()
+        if TelegramSettings.get().disable_dispatcher_logger:
+            # TODO Unify aiogram logger with our logger
+            logging.getLogger("aiogram.dispatcher.dispatcher").disabled = True
+
+    async def teardown(self):
+        pass
 
 
-_bot: Optional[Bot] = None
-
-
-def get_bot() -> Bot:
-    """Get the bot instance or generate and return a new one. Register all the handlers on bot instance generation.
+def run_bot_polling():
+    """Run the Telegram bot with the Polling method.
+    This is a blocking function (bot runs on foreground until shutdown).
     """
-    global _bot
-    if _bot is None:
-        _bot = Bot(token=settings.token, server=settings.bot_api_server)
-        register_handlers(_bot.dispatcher)
-    return _bot
+    logger.info("Bot polling starting now")
+    telegram_settings = TelegramSettings.get()
+    bot = Bot.get_instance()
+    aiogram.executor.start_polling(
+        dispatcher=bot.dispatcher,
+        skip_updates=telegram_settings.skip_prev_updates,
+        timeout=telegram_settings.polling_timeout,
+        fast=telegram_settings.polling_fast,
+        loop=bot.loop,
+    )
+    logger.info("Bot polling finished")
