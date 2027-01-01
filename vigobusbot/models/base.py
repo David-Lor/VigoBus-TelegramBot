@@ -12,6 +12,9 @@ mapper = classmapper.ClassMapper()
 
 
 class BaseModel(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(
+        coerce_numbers_to_str=True,
+    )
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
