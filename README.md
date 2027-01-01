@@ -29,7 +29,7 @@ VigoBusBot <-- Stops search --> ElasticSearch
 - VigoBusBot: the current project, the Telegram Bot API backend
 - [VigoBusAPI Wrapper](https://github.com/David-Lor/VigoBusAPI): a library that provides the information regarding Stops and Buses from the official datasources (source of truth).
 - [CouchDB](https://couchdb.apache.org/): main persistence database for Stops, User-Saved Stops, etc. With CouchDB it is possible to create a cluster that can work with less than 3 replicas (although is not ideal).
-- ElasticSearch/ZincSearch: used for text-based search of Stops. Synchronized with the Stops from CouchDB.
+- ElasticSearch/[ZincSearch](https://zincsearch-docs.zinc.dev): used for text-based search of Stops. Synchronized with the Stops from CouchDB.
 
 ### Replicated bot with webhook structure
 
@@ -74,7 +74,7 @@ flowchart TD;
 ### Deployment
 
 - Docker recommended for deployment using the [Docker Python Git App](https://github.com/David-Lor/Docker-Python-Git-App) image
-- Refer to [docker-compose.yml](tools/deployment/vigobusbot) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
+- Refer to [docker-compose.yml](tools/docker) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
 
 ## Changelog
 
