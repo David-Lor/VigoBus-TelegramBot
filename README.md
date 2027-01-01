@@ -74,7 +74,7 @@ flowchart TD;
 ### Deployment
 
 - Docker recommended for deployment using the [Docker Python Git App](https://github.com/David-Lor/Docker-Python-Git-App) image
-- Refer to [docker-compose.yml](tools/deployment/vigobusbot) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
+- Refer to [docker-compose.yml](tools/docker) file to deploy all the required services (deploying as-is requires Docker Compose >= 1.27.4)
 
 ## Changelog
 

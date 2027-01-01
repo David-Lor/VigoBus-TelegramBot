@@ -1,0 +1,42 @@
+telegram:
+  token: ""  # Insert your Telegram Bot Token here
+  admin_userid: 0  # Insert your Telegram User ID here
+  skip_prev_updates: true
+  force_reply_ttl: 60
+
+  stop_updater_cron: "* * * * *"
+  stop_updater_first_run: false
+  stop_messages_deprecation_reminder_cron: "* * * * * 0,10,20,30,40,50"
+  stop_messages_deprecation_reminder_after_seconds: 10
+  stop_messages_include_arrival_hour_after_minutes: 10
+
+  # ElasticSearch/ZincSearch is optional:
+  #stop_elastic_sync_cron: "* * * * *"
+  #stop_elastic_sync_first_run: true
+
+# All the passwords on this file are for development purposes. Must be changed for production environment.
+
+couchdb:
+  url: "http://couchdb:5984"
+  user: "vigobusbot"
+  password: "w33jD8ZUTRjR8A1"
+  create_databases: true
+
+# ElasticSearch/ZincSearch is optional:
+#elasticsearch:
+#  url: "http://localhost:14080/es"
+#  user: "admin"
+#  password: ""
+
+system:
+  static_path: "/home/user/VigoBusBot/static"  # Path prepared for Docker deployment
+  # static_path: "static"  # Path prepared for local deployment
+  test: true
+  node_name: local
+  log_level: DEBUG
+  request_logs_print_level: DEBUG
+
+persistence:
+  # Encryption key used to encrypt user data in database (saved stops).
+  # Cannot be changed once user data is persisted, otherwise all data must be removed.
+  encryption_key: "IcAD516gBl2uuv1HoDTZU6"

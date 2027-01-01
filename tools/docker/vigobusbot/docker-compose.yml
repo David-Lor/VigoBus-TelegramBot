@@ -1,0 +1,25 @@
+services:
+  telegrambot:
+    image: python:3.11
+    environment:
+      SETTINGS_FILE: /settings.yaml
+    volumes:
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      - ../../..:/app:ro
+      - couchdb_data:/opt/couchdb/data
+      - ./settings.yaml:/settings.yaml:ro
+    command:
+      - /bin/bash
+      - /entrypoint.sh
+    working_dir: /app
+
+  couchdb:
+    image: couchdb:3
+    ports:
+      - "127.0.0.1:5984:5984"
+    environment:
+      COUCHDB_USER: vigobusbot
+      COUCHDB_PASSWORD: w33jD8ZUTRjR8A1
+
+volumes:
+  couchdb_data: {}
